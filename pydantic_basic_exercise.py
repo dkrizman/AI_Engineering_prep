@@ -17,6 +17,12 @@ class AIRequest(BaseModel):
     max_tokens: int = Field(default=500, ge=1)
     temperature: float = Field(default=0.7, ge=0, le=1)
 
+class AIResponse(BaseModel):
+    answer: str
+    confidence: float = Field(default=1.0, ge=0, le=1)
+    model: str
+    tokens_used: int
+
 
 
 req = AIRequest(question="What is the capital of France?", max_tokens=100, temperature=0.5)
