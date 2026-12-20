@@ -4,7 +4,11 @@ import asyncio
 from pydantic_basic_exercise import AIRequest, AIResponse
 import time
 
+from app.routers import documents
+from app.core.settings import settings
+
 app = FastAPI()
+app.include_router(documents.router)
 
 @app.get("/")
 async def root():
@@ -20,26 +24,12 @@ async def ai_request(request: AIRequest):
     )
     return response
 
-@app.get("/documents/{document_id}")
-async def get_document(document_id: int):
-    if document_id != 1:
-        raise HTTPException(status_code=404, detail="Document not found")
-    return {
-        "document_id": document_id,
-        "title": "Introduction to RAG"
-    }
-
-@app.get("/documents")
-async def search_documents(query: str, limit: int = 10):
-    return {
-        "query": query,
-        "limit": limit
-    }
 
 def get_info():
     return {
-        "app": "AI Engineering FastAPI App",
-        "version": "1.0.0"
+        "app": settings.app_name,
+        "version": settings.app_version,
+        "llm_model": settings.llm_model
     }
 
 @app.get("/info")
@@ -51,6 +41,8 @@ async def get_status(info: dict = Depends(get_info)):
     return {
         "status": "running", 
         "app": info["app"],
+        "version": info["version"],
+        "llm_model": settings.llm_model
     }
 
 def get_current_user():
