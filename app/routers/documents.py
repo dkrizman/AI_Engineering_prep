@@ -1,18 +1,19 @@
 from fastapi import APIRouter, HTTPException
+from app.services.doc_service import get_document
 
-router = APIRouter()
-admin_router = APIRouter()
+router = APIRouter(
+    prefix="/documents",
+    tags=["documents"]
+)
 
-@router.get("/documents/{document_id}")
-async def get_document(document_id: int):
-    if document_id != 1:
+@router.get("/{document_id}")
+async def get_document_endpoint(document_id: int):
+    document = get_document(document_id)
+    if not document:
         raise HTTPException(status_code=404, detail="Document not found")
-    return {
-        "document_id": document_id,
-        "title": "Introduction to RAG"
-    }
+    return document
 
-@admin_router.get("/documents")
+@router.get("/")
 async def search_documents(query: str, limit: int = 10):
     return {
         "query": query,
