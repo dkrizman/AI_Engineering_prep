@@ -3,10 +3,12 @@ import pytest
 from app.main import app
 from app.routers.ask import get_llm_service
 from app.schemas.ai import AIResponse
+from app.core.exceptions import LLMRateLimitError
+
 
 client = TestClient(app)
 
-def test_ask_question():
+def test_ask_question(mock_llm_service):
     response = client.post(
         "/ask/",
         json={"question": "What is RAG?", "temperature": 0.7}
@@ -62,3 +64,23 @@ def test_fake_generated_answer(mock_llm_service):
         assert "What is RAG?" in data["answer"]
     finally:
         app.dependency_overrides.clear()
+
+
+
+async def fake_rate_limited_service(question, temperature):
+    raise LLMRateLimitError("Rate limited")
+
+
+def test_ask_rate_limit():
+    app.dependency_overrides[get_llm_service] = (
+        lambda: fake_rate_limited_service
+    )
+
+    try:
+        response = client.post(
+            "/ask/",
+            json={"question": "What is RAG?", "temperature": 0.7}
+        )
+        assert response.status_code == 503
+    finally:
+        app.dependency_overrides.pop(get_llm_service, None)
