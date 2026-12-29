@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     app_name: str
     app_version: str
     llm_model: str
+    llm_embedding_model: str
     llm_base_url: str
     llm_api_key: str | None
 
